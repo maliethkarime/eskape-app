@@ -1,6 +1,11 @@
-# Eskape · app del restaurante (fase 1)
+# Eskape · app del restaurante (versión 2)
 
-App instalable (PWA) que abre y funciona sin internet: POS de mesas, para llevar y domicilio; comandas a cocina y bar; cobro con varios medios de pago y propina voluntaria; apertura y cierre de caja; gastos; dashboard, estado de resultados y punto de equilibrio; usuarios con PIN y permisos por rol; copia de seguridad.
+App instalable (PWA) que abre y funciona sin internet:
+- **Operación:** POS de mesas, para llevar y domicilio; comandas a cocina y bar; cobro con varios medios de pago y propina voluntaria; apertura y cierre de caja.
+- **Inventario:** insumos con mínimo, máximo y días de entrega; compras con flete prorrateado (costo puesto en Río Quito) y costo promedio; recetas que descuentan insumos en cada venta; mermas y desperdicios con motivo; conteo físico; kárdex; alertas de faltantes; lista de surtido por proveedor según el ciclo de viajes (copiar para WhatsApp, imprimir o convertir en compra); costo logístico (flete sobre compras).
+- **Ventas:** dashboard por periodo, por hora, día de la semana, tipo, medio de pago, mesero y productos (con food cost y margen); exportación CSV.
+- **Finanzas:** gastos e ingresos (de contado o a crédito), cuentas por pagar, flujo de caja, estado de resultados y punto de equilibrio con escenarios.
+- **Seguridad:** usuarios con PIN, permisos uno por uno y secciones que vuelven a pedir el PIN (Ventas, Finanzas, Usuarios, Ajustes por defecto).
 
 ## Cómo funciona sin internet
 - La primera vez se abre con internet. A partir de ahí la app queda guardada en el equipo y abre sin señal.
@@ -22,15 +27,17 @@ App instalable (PWA) que abre y funciona sin internet: POS de mesas, para llevar
 - Recibos y comandas pueden ir a impresoras distintas.
 
 ## Roles
+Además existe el rol **Bodega y compras** (solo inventario). Cada permiso se puede ajustar por persona.
+
 | Permiso | Dueño(a) | Administrador(a) | Cajero(a) | Mesero(a) | Cocina |
 |---|---|---|---|---|---|
 | Tomar pedidos | ✓ | ✓ | ✓ | ✓ | |
 | Cobrar, caja | ✓ | ✓ | ✓ | | |
 | Anular, descuentos | ✓ | ✓ | | | |
-| Productos, gastos, dashboard, ajustes | ✓ | ✓ | | | |
+| Inventario, compras, mermas | ✓ | ✓ | | | |
+| Productos, ventas, finanzas, ajustes | ✓ | ✓ | | | |
 | Usuarios | ✓ | | | | |
 | Pantalla de cocina | ✓ | ✓ | ✓ | | ✓ |
 
 ## Pendiente
-- Fase 2: inventario, compras, recetas que descuentan insumos, mermas, desperdicios y conteos.
 - Fase 3: documento equivalente electrónico POS / factura electrónica DIAN mediante proveedor tecnológico.

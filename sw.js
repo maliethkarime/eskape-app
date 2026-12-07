@@ -1,6 +1,6 @@
 // Guarda la app en el equipo para que abra sin internet.
-const V = 'eskape-v1';
-const FILES = ['./', 'index.html', 'styles.css', 'js/app.js', 'js/store.js', 'js/sync.js', 'js/print.js', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png'];
+const V = 'eskape-v2';
+const FILES = ['./', 'index.html', 'styles.css', 'js/app.js', 'js/store.js', 'js/sync.js', 'js/print.js', 'js/ui.js', 'js/ctx.js', 'js/inv.js', 'js/fin.js', 'fonts/inter.woff2', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(FILES)).then(() => self.skipWaiting())) });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim())) });
 self.addEventListener('fetch', e => {
