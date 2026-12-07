@@ -97,7 +97,12 @@ async function boot() {
   dev = await S.kvGet('dev', ''); S.setDev(dev);
   turnoId = await S.kvGet('turno', null);
   await Y.load();
-  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+  if ('serviceWorker' in navigator) {
+    // Cuando se publica una versión nueva, el equipo la descarga por detrás y se recarga solo una vez.
+    const had = !!navigator.serviceWorker.controller; let reloaded = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => { if (had && !reloaded && !modal) { reloaded = true; location.reload() } });
+    navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(r => { r.update().catch(() => {}); setInterval(() => r.update().catch(() => {}), 30 * 60000) }).catch(() => {});
+  }
   render();
 }
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredInstall = e; if (view === 'ajustes' || !me) render() });
