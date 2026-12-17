@@ -32,7 +32,7 @@ const DEFCFG = {
   icatsInv: ['Proteínas', 'Pescados y mariscos', 'Verduras y frutas', 'Abarrotes', 'Lácteos y huevos', 'Bebidas', 'Licores', 'Desechables', 'Aseo', 'Gas y combustible'],
 };
 const cfg = () => ({ ...DEFCFG, ...(S.get('cfg', 'main') || {}) });
-let me = null, dev = '', view = 'pedidos', cur = null, modal = null, turnoId = null, lastAct = Date.now(), deferredInstall = null, unlocked = {}, navOpen = false;
+let me = null, dev = '', view = 'pedidos', cur = null, modal = null, turnoId = null, lastAct = Date.now(), deferredInstall = null, unlocked = {}, navOpen = false, lastView = '';
 const permsOf = u => u ? (Array.isArray(u.perms) ? u.perms : (ROLES[u.rol] || { p: [] }).p) : [];
 const can = p => permsOf(me).includes(p);
 const users = () => S.list('users').filter(u => u.activo !== false);
@@ -133,16 +133,18 @@ function render() {
   const fn = prot ? vLock : (VIEWS[view] || X.views[view] || (() => empty('Tu usuario no tiene permisos asignados.', 'Pídele a la dueña que te asigne permisos en Usuarios.')));
   const alerts = can('inventario') && X.invAlerts ? X.invAlerts() : 0;
   app.innerHTML = `<div class="shell ${navOpen ? 'open' : ''}">
-  <aside class="side"><div class="brand"><span class="mark">E</span><div><b>${esc(cfg().nombre)}</b><small>${esc(cfg().dir || '')}</small></div></div>
+  <aside class="side"><div class="brand"><img class="logo" src="logo.svg" alt="${esc(cfg().nombre)}"><small>${esc(cfg().dir || 'Tu momento, tu lugar')}</small></div>
     <nav>${groups.map(([g, it]) => `<p>${g}</p>${it.map(n => `<button data-a="go" data-v="${n[0]}" class="${navKey === n[0] ? 'on' : ''}">${ic(n[2])}<span>${n[1]}</span>${n[0] === 'inventario' && alerts ? `<em>${alerts}</em>` : ''}${cfg().prot.includes(n[0]) ? `<i class="lk" title="Protegido con PIN">${ic('candado', 14)}</i>` : ''}</button>`).join('')}`).join('')}</nav>
     <div class="me"><span class="net">…</span><div class="who"><span class="av">${esc(me.nombre[0] || '?')}</span><div><b>${esc(me.nombre)}</b><small>${esc((ROLES[me.rol] || {}).n || '')}</small></div><button class="ghost icon" data-a="logout" title="Cambiar de usuario" aria-label="Cambiar de usuario">${ic('salir')}</button></div></div></aside>
   <div class="scrim" data-a="navToggle"></div>
-  <div class="main"><header class="mtop"><button class="ghost icon" data-a="navToggle" aria-label="Menú">${ic('menu')}</button><b>${esc(cfg().nombre)}</b><span class="net">…</span></header><main id="main">${fn()}</main></div></div>`;
+  <div class="main"><header class="mtop"><button class="ghost icon" data-a="navToggle" aria-label="Menú">${ic('menu')}</button><b><img class="logo" src="logo.svg" alt="${esc(cfg().nombre)}"></b><span class="net">…</span></header><main id="main" class="${view !== lastView ? 'enter' : ''}">${fn()}</main></div>
+  <nav class="bnav">${flat.slice(0, 4).map(n => `<button data-a="go" data-v="${n[0]}" class="${navKey === n[0] ? 'on' : ''}">${ic(n[2], 22)}<span>${n[1].split(' ')[0]}</span></button>`).join('')}<button data-a="navToggle" class="${flat.slice(0, 4).some(n => n[0] === navKey) ? '' : 'on'}">${ic('menu', 22)}<span>Más</span></button></nav></div>`;
+  lastView = view;
   Y.refresh();
   $$('[data-autofocus]').slice(0, 1).forEach(e => e.focus());
   drawModal();
 }
-const head = (title, sub = '', actions = '') => `<div class="phead"><div><h1>${title}</h1>${sub ? `<p>${sub}</p>` : ''}</div>${actions ? `<div class="acts">${actions}</div>` : ''}</div>`;
+const head = (title, sub = '', actions = '', eyebrow = '') => `<div class="phead"><div>${eyebrow ? `<span class="eyebrow">${eyebrow}</span>` : ''}<h1>${title}</h1>${sub ? `<p>${sub}</p>` : ''}</div>${actions ? `<div class="acts">${actions}</div>` : ''}</div>`;
 X.head = head;
 function vLock() {
   return `<div class="lockv card">${ic('candado', 40)}<h2>Sección protegida</h2><p class="mut">Escribe tu PIN para entrar. Se vuelve a bloquear tras 15 minutos.</p><form data-f="unlock" class="grid"><input name="pin" type="password" inputmode="numeric" autocomplete="off" placeholder="PIN" data-autofocus required><button class="pri big">Entrar</button></form></div>`;
@@ -152,7 +154,7 @@ function vLock() {
 let setupMode = 'nuevo';
 const CLOUD_DEF = { url: 'https://hrbhmzddexnwjtxlktpl.supabase.co', key: 'sb_publishable_n9D_qwidsQmr3hs79-HUIw_TQKvs8hy' };
 const cloudFields = (c = {}) => { c = { ...CLOUD_DEF, ...Object.fromEntries(Object.entries(c).filter(([, v]) => v)) }; return `<details><summary>Datos del proyecto en la nube</summary><label>Dirección del proyecto<input name="url" value="${esc(c.url)}" required></label><label>Clave pública<input name="key" value="${esc(c.key)}" required></label></details><label>Correo de la cuenta del restaurante<input name="email" type="email" value="${esc(c.email || '')}" required></label><label>Contraseña<input name="pass" type="password" required></label>` };
-const authShell = inner => `<div class="auth"><div class="authArt"><span class="mark big">E</span><h1>${esc(cfg().nombre)}</h1><p>Pedidos, caja, inventario y finanzas del restaurante. Funciona con o sin internet.</p><span class="net">…</span></div><div class="authForm">${inner}</div></div>`;
+const authShell = inner => `<div class="auth"><div class="authArt"><img class="logo big" src="logo.svg" alt="${esc(cfg().nombre)}"><p class="tagline">Tu momento, tu lugar</p><p>Pedidos, caja, inventario y finanzas del restaurante en un solo lugar.</p><ul class="feats"><li>${ic('pedidos', 18)} Mesas, domicilios y comandas a cocina</li><li>${ic('inventario', 18)} Inventario con recetas y alertas de surtido</li><li>${ic('nube', 18)} Funciona con o sin internet</li></ul><span class="net">…</span></div><div class="authForm">${inner}</div></div>`;
 function vSetup() {
   return authShell(`<div class="card"><h2>Configurar este equipo</h2>
   <div class="seg"><button data-a="setupMode" data-m="nuevo" class="${setupMode === 'nuevo' ? 'on' : ''}">Empezar desde cero</button><button data-a="setupMode" data-m="nube" class="${setupMode === 'nube' ? 'on' : ''}">Conectar a mi cuenta</button></div>
@@ -187,10 +189,12 @@ function vPedidos() {
   const mesas = S.list('mesas').sort((a, b) => (a.orden || 0) - (b.orden || 0) || a.nombre.localeCompare(b.nombre, 'es', { numeric: true }));
   const open = openOrders(), byMesa = {}; for (const o of open) if (o.tipo === 'mesa') byMesa[o.mesa] = o;
   const others = open.filter(o => o.tipo !== 'mesa').sort((a, b) => a.a - b.a), busy = mesas.filter(m => byMesa[m.id]).length;
-  return head('Pedidos', `${busy} de ${mesas.length} mesas ocupadas · ${plural(others.length, 'pedido')} para llevar o domicilio`, `<button class="pri" data-a="newO" data-t="llevar">${ic('mas', 18)} Para llevar</button><button class="pri" data-a="newO" data-t="domicilio">${ic('camion', 18)} Domicilio</button>`)
+  const abierto = sum(open, o => tot(o).total), hoy = new Date().toLocaleDateString('es-CO', { weekday: 'long', day: 'numeric', month: 'long' });
+  return head('Pedidos', `${busy} de ${mesas.length} mesas ocupadas · ${plural(others.length, 'pedido')} para llevar o domicilio`, `<button class="ghost" data-a="newO" data-t="llevar">${ic('bolsa', 18)} Para llevar</button><button class="pri" data-a="newO" data-t="domicilio">${ic('camion', 18)} Domicilio</button>`, esc(hoy))
+  + `<div class="stats"><div class="stat"><span class="si">${ic('mesa', 20)}</span><div><b>${mesas.length - busy}</b><small>Mesas libres</small></div></div><div class="stat"><span class="si b">${ic('pedidos', 20)}</span><div><b>${busy}</b><small>Mesas ocupadas</small></div></div><div class="stat"><span class="si p">${ic('camion', 20)}</span><div><b>${others.length}</b><small>Llevar y domicilio</small></div></div><div class="stat"><span class="si w">${ic('caja', 20)}</span><div><b>${cop(abierto)}</b><small>En cuentas abiertas</small></div></div></div>`
   + `${!turno() && can('cobrar') ? `<div class="note warn">${ic('alerta', 18)} La caja de este equipo está cerrada. <button class="link" data-a="go" data-v="caja">Abrir caja</button> antes de cobrar.</div>` : ''}
-  <section class="sec"><h3>Mesas</h3><div class="mesas">${mesas.map(m => { const o = byMesa[m.id]; return `<button class="mesa ${o ? 'busy' : ''}" data-a="${o ? 'openO' : 'newO'}" data-id="${o ? esc(o.id) : ''}" data-t="mesa" data-m="${esc(m.id)}"><b>${esc(m.nombre)}</b>${o ? `<span>${cop(tot(o).total)}</span><small>${mins(o.a)} min · ${esc(o.un || '')}</small>` : '<small>Libre</small>'}</button>` }).join('') || empty('Aún no hay mesas', 'Créalas en Productos y recetas.')}</div></section>
-  <section class="sec"><h3>Para llevar y domicilios</h3><div class="mesas">${others.map(o => `<button class="mesa busy alt" data-a="openO" data-id="${esc(o.id)}"><b>${esc(where(o))}</b><span>${cop(tot(o).total)}</span><small>${esc(o.cliente || o.num)} · ${mins(o.a)} min</small></button>`).join('') || '<p class="mut">No hay pedidos abiertos.</p>'}</div></section>`;
+  <section class="sec"><h3>Mesas</h3><div class="mesas">${mesas.map(m => { const o = byMesa[m.id]; return `<button class="mesa ${o ? 'busy' : ''}${o && mins(o.a) >= 60 ? ' late' : ''}" data-a="${o ? 'openO' : 'newO'}" data-id="${o ? esc(o.id) : ''}" data-t="mesa" data-m="${esc(m.id)}"><i class="mi">${ic('mesa', 22)}</i><b>${esc(m.nombre)}</b>${o ? `<span>${cop(tot(o).total)}</span><small>${mins(o.a)} min · ${esc(o.un || '')}</small>` : '<small>Libre</small>'}</button>` }).join('') || empty('Aún no hay mesas', 'Créalas en Productos y recetas.')}</div></section>
+  <section class="sec"><h3>Para llevar y domicilios</h3><div class="mesas">${others.map(o => `<button class="mesa busy alt" data-a="openO" data-id="${esc(o.id)}"><i class="mi">${ic(o.tipo === 'domicilio' ? 'camion' : 'bolsa', 22)}</i><b>${esc(where(o))}</b><span>${cop(tot(o).total)}</span><small>${esc(o.cliente || o.num)} · ${mins(o.a)} min</small></button>`).join('') || '<p class="mut">No hay pedidos abiertos.</p>'}</div></section>`;
 }
 async function nextNum() { const n = ((await S.kvGet('seqOrder')) || 0) + 1; await S.kvSet('seqOrder', n); return (dev || 'C1') + '-' + String(n).padStart(4, '0') }
 async function newOrder(tipo, mesa) {
@@ -201,16 +205,19 @@ async function newOrder(tipo, mesa) {
 }
 
 /* ---------- pedido abierto ---------- */
+// Colores por categoría del menú: [color, fondo]
+const TINTS = [['#557232', '#eef1e0'], ['#a4521f', '#fbe9d6'], ['#1f6f68', '#e0f1ee'], ['#8a5a00', '#fbefd2'], ['#7a3b5e', '#f6e4ee'], ['#3d5a8a', '#e5ecf7'], ['#6b5a2e', '#f1ecdc'], ['#2f6b3a', '#e3f1e3']];
+const tint = i => i === undefined ? '' : `--pc:${TINTS[i][0]};--pcl:${TINTS[i][1]}`;
 let catSel = '', q = '';
 const cats = () => S.list('pcats').sort((a, b) => (a.orden || 0) - (b.orden || 0) || a.nombre.localeCompare(b.nombre));
 function vOrden() {
   const o = S.get('orders', cur), t = tot(o), cs = cats();
   const ps = S.list('prods').filter(p => p.activo !== false && (!catSel || p.cat === catSel) && (!q || p.nombre.toLowerCase().includes(q.toLowerCase()))).sort((a, b) => a.nombre.localeCompare(b.nombre));
   const pend = o.items.some(l => l.q !== (l.env || 0)), nItems = sum(o.items, 'q');
-  const low = X.lowProds ? X.lowProds() : new Set();
+  const low = X.lowProds ? X.lowProds() : new Set(), ci = Object.fromEntries(cs.map((c, i) => [c.id, i % TINTS.length]));
   return `<div class="pos"><section class="prods"><div class="posbar"><button class="ghost" data-a="go" data-v="pedidos">← Pedidos</button><input id="q" placeholder="Buscar producto" value="${esc(q)}" aria-label="Buscar producto"></div>
     <div class="chips"><button data-a="cat" data-c="" class="${!catSel ? 'on' : ''}">Todo</button>${cs.map(c => `<button data-a="cat" data-c="${esc(c.id)}" class="${catSel === c.id ? 'on' : ''}">${esc(c.nombre)}</button>`).join('')}</div>
-    <div class="pgrid">${ps.map(p => `<button data-a="add" data-id="${esc(p.id)}" class="${low.has(p.id) ? 'lowp' : ''}"><b>${esc(p.nombre)}</b><span>${cop(p.precio)}</span>${low.has(p.id) ? '<small>Insumo bajo</small>' : ''}</button>`).join('') || empty('No hay productos', 'Créalos en Productos y recetas.')}</div>
+    <div class="pgrid">${ps.map(p => `<button data-a="add" data-id="${esc(p.id)}" class="${low.has(p.id) ? 'lowp' : ''}" style="${tint(ci[p.cat])}"><span class="pi">${esc((p.nombre.trim()[0] || '?').toUpperCase())}</span><b>${esc(p.nombre)}</b><span>${cop(p.precio)}</span>${low.has(p.id) ? '<small>Insumo bajo</small>' : ''}</button>`).join('') || empty('No hay productos', 'Créalos en Productos y recetas.')}</div>
     <button class="gotoT pri big" data-a="toTicket">Ver pedido · ${plural(nItems, 'producto')} · ${cop(t.total)}</button></section>
   <section class="ticket card" id="tk"><div class="thead"><div><h2>${esc(where(o))}</h2><small class="mut">No. ${esc(o.num)} · ${esc(o.un)} · ${mins(o.a)} min</small></div></div>
     ${o.tipo !== 'mesa' ? `<div class="f2"><input data-of="cliente" placeholder="Cliente" value="${esc(o.cliente)}"><input data-of="tel" placeholder="Teléfono" inputmode="tel" value="${esc(o.tel)}">${o.tipo === 'domicilio' ? `<input data-of="dir" placeholder="Dirección" value="${esc(o.dir)}" style="grid-column:1/-1"><select data-of="canal">${cfg().canales.map(c => `<option${c.n === o.canal ? ' selected' : ''}>${esc(c.n)}</option>`).join('')}</select>` : ''}</div>` : ''}

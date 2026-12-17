@@ -7,6 +7,11 @@ App instalable (PWA) que abre y funciona sin internet:
 - **Finanzas:** gastos e ingresos (de contado o a crédito), cuentas por pagar, flujo de caja, estado de resultados y punto de equilibrio con escenarios.
 - **Seguridad:** usuarios con PIN, permisos uno por uno y secciones que vuelven a pedir el PIN (Ventas, Finanzas, Usuarios, Ajustes por defecto).
 
+## Marca y diseño
+- Logo en vector: `logo.svg` (para fondos oscuros) y `logo-oscuro.svg` (para fondos claros). El ícono de la app instalada es `icon.svg` / `icon-*.png`.
+- Colores de la marca: verde bosque `#093018`, crema `#FBE2BA` y verde oliva `#889D4E`. Están como variables al inicio de `styles.css` (`--side`, `--cream`, `--brand*`).
+- Tipografías incluidas en la app (funcionan sin internet): Plus Jakarta Sans para títulos y cifras, Inter para el texto.
+
 ## Cómo funciona sin internet
 - La primera vez se abre con internet. A partir de ahí la app queda guardada en el equipo y abre sin señal.
 - Todo lo que se registra se guarda primero en el equipo (IndexedDB) y queda en cola.
